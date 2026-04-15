@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamFree — Find What's Free Tonight</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; ma">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamFree — Find What's Free Tonight</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --    --surface: #13131a;
+    --border: #1e1e2e;
+    --accent: #00e5a0;
+    --accent2: #ff6b35;
+    --text: #e8e8f0;
+    --muted: #5a5a7a;
+    --card: #16161f;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family:    --surface: #13131a;
+    --border: #1e1e2e;
+    --accent: #00e5a0;
+    --accent2: #ff6b35;
+    --text: #e8e8f0;
+    --muted: #5a5a7a;
+    --card: #16161f;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Glow blob */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    background: linear-gradient(135deg, #00e5a0 0%, #00b4d8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .tagline {
+    font-size: 0.95rem;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+  }
+
+  .tagline span {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Search section */
+  .search-section {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 3rem auto 0;
+    padding: 0 1.5rem;
+  }
+
+  .search-wrapper {
+    display: flex;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrapper:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.08);
+  }
+
+  #searchInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 1.1rem 1.4rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  #searchInput::placeholder { color: var(--muted); }
+
+  #searchBtn {
+    background: var(--accent);
+    border: none;
+    padding: 1rem 1.8rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    color: #0a0a0f;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  #searchBtn:hover { background: #00ffc0; }
+  #searchBtn:active { transform: scale(0.98); }
+
+  /* Filter pills */
+  .filter-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    margin-right: 0.3rem;
+  }
+
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .pill:hover, .pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,160,0.06);
+  }
+
+  /* Results */
+  #results {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 2.5rem auto 4rem;
+    padding: 0 1.5rem;
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1.2rem;
+  }
+
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.06em;
+    color: var(--text);
+  }
+
+  .results-title em {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .results-count {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* Movie grid */
+  .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .movie-card {
+    background: var(--card);
+    padding: 1.4rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .movie-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+    transform-origin: bottom;
+  }
+
+  .movie-card:hover { background: #1a1a24; }
+  .movie-card:hover::before { transform: scaleY(1); }
+
+  .movie-type {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .movie-title {
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.3;
+    margin-bottom: 0.3rem;
+    color: var(--text);
+  }
+
+  .movie-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 1rem;
+  }
+
+  /* Platform badges */
+  .platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .platform-badge {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .badge-free {
+    background: rgba(0,229,160,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(0,229,160,0.25);
+  }
+
+  .badge-sub {
+    background: rgba(100,100,160,0.15);
+    color: #8888bb;
+    border: 1px solid rgba(100,100,160,0.2);
+  }
+
+  .badge-rent {
+    background: rgba(255,107,53,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(255,107,53,0.2);
+  }
+
+  .free-tag {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 0.6rem;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  /* Empty / Loading states */
+  .state-box {
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--muted);
+  }
+
+  .state-box .icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+  }
+
+  .state-box p {
+    font-weight: 300;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .state-box strong { color: var(--text); font-weight: 500; }
+
+  /* Loading dots */
+  .loading-dots span {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 3px;
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Popular section */
+  .section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .popular-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .popular-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 300;
+  }
+
+  .popular-chip:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  /* Platform legend */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* Animate in */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .movie-card { animation: fadeUp 0.3s ease both; }
+  .movie-card:nth-child(1) { animation-delay: 0.05s; }
+  .movie-card:nth-child(2) { animation-delay: 0.1s; }
+  .movie-card:nth-child(3) { animation-delay: 0.15s; }
+  .movie-card:nth-child(4) { animation-delay: 0.2s; }
+  .movie-card:nth-child(5) { animation-delay: 0.25s; }
+  .movie-card:nth-child(6) { animation-delay: 0.3s; }
+
+  @media (max-width: 600px) {
+    .movie-grid { grid-template-columns: 1fr; }
+    .legend { gap: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">StreamFree</div>
+  <div class="tagline">Find what's free tonight — <span>no hidden costs</span></div>
+</header>
+
+<div class="search-section">
+  <div class="search-wrapper">
+    <input type="text" id="searchInput" placeholder="Search a movie or TV show..." autocomplete="off" />
+    <button id="searchBtn">Search</button>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Filter:</span>
+    <button class="pill active" data-filter="all">All Results</button>
+    <button class="pill" data-filter="free">Free Only 🟢</button>
+    <button class="pill" data-filter="movie">Movies</button>
+    <button class="pill" data-filter="tv">TV Shows</button>
+  </div>
+</div>
+
+<div id="results">
+  <div class="popular-chips-section">
+    <div class="section-label">Try searching</div>
+    <div class="popular-chips">
+      <span class="popular-chip" onclick="quickSearch('The Office')">The Office</span>
+      <span class="popular-chip" onclick="quickSearch('Inception')">Inception</span>
+      <span class="popular-chip" onclick="quickSearch('Breaking Bad')">Breaking Bad</span>
+      <span class="popular-chip" onclick="quickSearch('Interstellar')">Interstellar</span>
+      <span class="popular-chip" onclick="quickSearch('Stranger Things')">Stranger Things</span>
+      <span class="popular-chip" onclick="quickSearch('The Dark Knight')">The Dark Knight</span>
+      <span class="popular-chip" onclick="quickSearch('Avatar')">Avatar</span>
+      <span class="popular-chip" onclick="quickSearch('Parasite')">Parasite</span>
+    </div>
+  </div>
+
+  <div id="resultContent">
+    <div class="state-box">
+      <div class="icon">🎬</div>
+      <p>Search any <strong>movie or TV show</strong> to see where you can watch it free.<br>We highlight free-with-subscription results first.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  StreamFree — aggregating streaming availability &nbsp;·&nbsp; <a href="#">About</a> &nbsp;·&nbsp; <a href="#">Suggest a platform</a>
+</footer>
+
+<script>
+// ─── MOCK DATA ───────────────────────────────────────────────────────────────
+// In production this would call a real API (TMDB + JustWatch scrape or Streaming Availability API by Movieofthenight)
+const MOCK_DB = {
+  "the office": [
+    { title: "The Office", type: "TV Series", year: "2005–2013", seasons: "9 seasons",
+      platforms: [
+        { name: "Peacock", type: "free", note: "Free with ads" },
+        { name: "Netflix", type: "sub", note: "With subscription" },
+        { name: "Amazon Prime", type: "rent", note: "Rent per ep" }
+      ]
+    }
+  ],
+  "inception": [
+    { title: "Inception", type: "Movie", year: "2010", runtime: "2h 28m",
+      platforms: [
+        { name: "HBO Max", type: "sub", note: "With subscription" },
+        { name: "Tubi", type: "free", note: "Free with ads" },
+        { name: "Amazon", type: "rent", note: "Rent $3.99" }
+      ]
+    }
+  ],
+  "breaking bad": [
+    { title: "Breaking Bad", type: "TV Series", year: "2008–2013", seasons: "5 seasons",
+      platforms: [
+        { name: "Netflix", type: "sub", note: "With subscription" },
+        { name: "AMC+", type: "sub", note: "With subscription" },
+        { name: "Vudu", type: "free", note: "Free with ads" }
+      ]
+    }
+  ],
+  "interstellar": [
+    { title: "Interstellar", type: "Movie", year: "2014", runtime: "2h 49m",
+      platforms: [
+        { name: "Paramount+", type: "sub", note: "With subscription" },
+        { name: "Pluto TV", type: "free", note: "Free with ads" },
+        { name: "Amazon", type: "rent", note: "Rent $3.99" }
+      ]
+    }
+  ],
+  "stranger things": [
+    { title: "Stranger Things", type: "TV Series", year: "2016–present", seasons: "4 seasons",
+      platforms: [
+        { name: "Netflix", type: "sub", note: "Netflix exclusive" }
+      ]
+    }
+  ],
+  "the dark knight": [
+    { title: "The Dark Knight", type: "Movie", year: "2008", runtime: "2h 32m",
+      platforms: [
+        { name: "HBO Max", type: "sub", note: "With subscription" },
+        { name: "Tubi", type: "free", note: "Free with ads" },
+        { name: "Peacock", type: "free", note: "Free with ads" },
+        { name: "Amazon", type: "rent", note: "Rent $3.99" }
+      ]
+    }
+  ],
+  "avatar": [
+    { title: "Avatar", type: "Movie", year: "2009", runtime: "2h 42m",
+      platforms: [
+        { name: "Disney+", type: "sub", note: "With subscription" },
+        { name: "Hulu", type: "sub", note: "With subscription" },
+        { name: "Amazon", type: "rent", note: "Rent $3.99" }
+      ]
+    }
+  ],
+  "parasite": [
+    { title: "Parasite", type: "Movie", year: "2019", runtime: "2h 12m",
+      platforms: [
+        { name: "Tubi", type: "free", note: "Free with ads" },
+        { name: "Hulu", type: "sub", note: "With subscription" },
+        { name: "Amazon", type: "rent", note: "Rent $3.99" }
+      ]
+    }
+  ]
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+let currentResults = [];
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function quickSearch(term) {
+  document.getElementById('searchInput').value = term;
+  doSearch(term);
+}
+
+function doSearch(query) {
+  const q = (query || document.getElementById('searchInput').value).trim().toLowerCase();
+  if (!q) return;
+
+  const content = document.getElementById('resultContent');
+  content.innerHTML = `<div class="state-box"><div class="loading-dots"><span></span><span></span><span></span></div><p style="margin-top:1rem;font-size:0.85rem;">Checking 20+ streaming platforms...</p></div>`;
+
+  // Simulate API latency
+  setTimeout(() => {
+    const results = searchMockDB(q);
+    currentResults = results;
+    renderResults(q, results, currentFilter);
+  }, 900);
+}
+
+function searchMockDB(q) {
+  const results = [];
+  for (const key in MOCK_DB) {
+    if (key.includes(q) || q.includes(key) || key.split(' ').some(w => w.startsWith(q))) {
+      results.push(...MOCK_DB[key]);
+    }
+  }
+  // Fuzzy fallback
+  if (results.length === 0) {
+    return [{ title: capitalizeWords(q), type: "Movie / TV", year: "—", platforms: [
+      { name: "JustWatch", type: "sub", note: "Check JustWatch for full list" }
+    ], notFound: true }];
+  }
+  return results;
+}
+
+function capitalizeWords(str) {
+  return str.replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderResults(query, results, filter) {
+  const content = document.getElementById('resultContent');
+
+  let filtered = results;
+  if (filter === 'free') {
+    filtered = results.filter(r => r.platforms.some(p => p.type === 'free'));
+  } else if (filter === 'movie') {
+    filtered = results.filter(r => r.type && r.type.toLowerCase().includes('movie'));
+  } else if (filter === 'tv') {
+    filtered = results.filter(r => r.type && r.type.toLowerCase().includes('tv'));
+  }
+
+  const hasFree = results.some(r => r.platforms.some(p => p.type === 'free'));
+
+  let html = `
+    <div class="results-header">
+      <div class="results-title">Results for <em>"${capitalizeWords(query)}"</em></div>
+      <div class="results-count">${filtered.length} result${filtered.length !== 1 ? 's' : ''}</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#00e5a0"></div> Free with ads</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#5555aa"></div> Needs subscription</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div> Rent / Buy</div>
+    </div>
+  `;
+
+  if (filtered.length === 0) {
+    html += `<div class="state-box"><div class="icon">🔍</div><p>No results match this filter. <br>Try <strong>All Results</strong> instead.</p></div>`;
+  } else {
+    html += `<div class="movie-grid">`;
+    for (const item of filtered) {
+      const freePlatforms = item.platforms.filter(p => p.type === 'free');
+      const hasFreeOption = freePlatforms.length > 0;
+      html += `
+        <div class="movie-card">
+          ${hasFreeOption ? '<div class="free-tag">FREE AVAILABLE</div>' : ''}
+          <div class="movie-type">${item.type}</div>
+          <div class="movie-title">${item.title}</div>
+          <div class="movie-meta">${item.year}${item.runtime ? ' · ' + item.runtime : ''}${item.seasons ? ' · ' + item.seasons : ''}</div>
+          <div class="platforms">
+            ${item.platforms.map(p => `
+              <span class="platform-badge badge-${p.type}" title="${p.note}">${p.name}</span>
+            `).join('')}
+          </div>
+          ${item.notFound ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:0.8rem;font-weight:300;">Full data requires API integration</div>' : ''}
+        </div>
+      `;
+    }
+    html += `</div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+// ─── FILTERS ─────────────────────────────────────────────────────────────────
+document.querySelectorAll('.pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentFilter = pill.dataset.filter;
+    if (currentResults.length > 0) {
+      const q = document.getElementById('searchInput').value;
+      renderResults(q, currentResults, currentFilter);
+    }
+  });
+});
+
+// ─── EVENTS ──────────────────────────────────────────────────────────────────
+document.getElementById('searchBtn').addEventListener('click', () => doSearch());
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+</script>
+</body>
+</html>
